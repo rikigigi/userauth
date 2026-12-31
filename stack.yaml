@@ -1,0 +1,36 @@
+# Standalone stack.yaml for the userauth package.
+# The snapshot URL and the extra-deps list below pin the same snapshot and
+# dependency versions the library was built and tested against, so builds
+# reproduce exactly.
+snapshot:
+  url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/nightly/2026/10/12.yaml
+
+# User packages to be built: just this package, standalone.
+packages:
+- .
+
+# Dependency packages to be pulled from upstream that are not in the snapshot.
+# Pinned extra-deps (same entries, same order as during development).
+extra-deps:
+# multi-containers fork identical to upstream 0.2 but with the containers
+# bound widened to <0.8 (upstream caps at <0.7, which used to force a
+# containers-0.6.8 pin). With it, the project builds against GHC 9.12.4's
+# boot containers-0.7 like every other package, so there is only one
+# containers unit-id in the package dbs.
+- git: https://github.com/rikigigi/multi-containers.git
+  commit: db40a3032c2974da6ccbc0bf48b99f6f9981dee4
+- Cabal-3.14.2.0
+- binary-0.8.9.3
+- parsec-3.1.18.0
+- Cabal-syntax-3.14.2.0
+- ghc-prof-flamegraph-0.2.0.1
+# authentication: Argon2id password hashing (uses the snapshot's crypton 1.1
+# + ram via its default flags) and pure-Haskell QR encoding
+- password-3.1.1.0
+- password-types-1.0.1.0
+- qrcode-core-0.9.11
+# HTTP client + its TLS layer and the transitive deps the snapshot lacks
+# (tls, crypton-connection, ...); pinned to keep the dependency set
+# identical to the one the library was built and tested against.
+- http-client-0.7.19
+- http-client-tls-0.4.0

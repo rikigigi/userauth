@@ -1,0 +1,115 @@
+name:                userauth
+version:             0.1.0.0
+license:             MIT
+author:              "Riccardo Bertossa"
+copyright:           "2026 Riccardo Bertossa"
+description:         Standalone authentication, authorization, and audit library (persistent + Yesod widgets)
+
+default-extensions:
+- OverloadedStrings
+
+ghc-options:
+- -Wall
+- -Wcompat
+- -Widentities
+- -Wincomplete-record-updates
+- -Wincomplete-uni-patterns
+- -Wmissing-export-lists
+- -Wmissing-home-modules
+- -Wpartial-fields
+- -Wredundant-constraints
+- -Wunused-imports
+- -Werror
+
+dependencies:
+- base >= 4.7 && < 5
+- containers >= 0.6.8 && < 0.8
+- bytestring >= 0.12.1.0 && < 0.13
+- time >= 1.12 && < 1.15
+- text >= 2.1 && < 3
+- aeson >= 2.2 && < 2.3
+- persistent >= 2.18 && < 2.19
+- persistent-sqlite >= 2.13 && < 2.14
+- monad-logger
+- unliftio
+- crypton >= 1.1 && < 1.2
+- ram >= 0.22 && < 0.23
+- password >= 3.1 && < 3.2
+- entropy >= 0.4 && < 0.5
+- qrcode-core >= 0.9.11 && < 0.10
+# the sortable table widget (Web.Table): site-polymorphic Yesod handlers
+# and widgets (HandlerFor/WidgetFor, whamlet) - no app Foundation needed
+- yesod-core >= 1.6 && < 1.7
+# blaze-html: preEscapedToHtml for the raw <style> block of Userauth.Web.Styles
+- blaze-html >= 0.9 && < 0.10
+# the login form of "Userauth.Web.Auth", the shared user-admin forms of
+# "Userauth.Web.Users", and the account self-service pages of
+# "Userauth.Web.Account": yesod-form's renderDivs/areq/aopt,
+# selectFieldList/multiSelectFieldList, FieldSettings, runFormPost, so the
+# shared pages keep identical form markup
+- yesod-form >= 1.6 && < 1.8
+# the UserAdminSite class of "Userauth.Web.Site": the shared pages run
+# their DB actions through runDB
+- yesod-persistent >= 1.6 && < 1.7
+- shakespeare >= 2.1 && < 2.3
+# file-embed: the static assets (app.css default + vendored Bootstrap) are
+# embedded in the binary and written to the static dir at startup when
+# missing (Userauth.Web.StaticFiles)
+- file-embed >= 0.0.16 && < 0.1
+# directory: check/create the static dir at startup
+- directory >= 1.3 && < 1.4
+# filepath: safe path joining for the static dir
+- filepath >= 1.4 && < 1.6
+# System.Posix.Files: the --write-secret file of the Admin CLI must be
+# owner-only (0600), like any secret key file
+- unix
+
+library:
+  source-dirs: src
+
+executables:
+  # the standalone Admin CLI (ADR-0003): opens a sqlite file and hands
+  # the subcommand line to Userauth.Cli. It NEVER runs migrations: the
+  # schema of a live application database belongs to the app's -web
+  # executable.
+  userauth-exe:
+    main:                Main.hs
+    source-dirs:         app
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - userauth
+    - persistent-sqlite
+    - text
+
+tests:
+  userauth-tests:
+    main:                Main.hs
+    source-dirs:         test
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - userauth
+    - hspec >= 2.10 && < 2.12
+    - QuickCheck >= 2.14 && < 2.18
+    - persistent-sqlite
+    # the Admin CLI spec (CliSpec) drives Userauth.Cli over :memory:
+    - text
+    - time
+    - containers
+    # the Web.Table spec (TableSpec) renders cell widgets to HTML through
+    # the yesod-core widget internals and blaze-html's renderer
+    - yesod-core
+    - blaze-html >= 0.9 && < 0.10
+    # the WebWidgets spec inspects the FieldSettings of multiSelectSettings
+    - yesod-form
+    # the WebStatic spec drives readStaticFile over temp dirs (symlinks via
+    # unix) and checks the served bytes
+    - bytestring
+    - directory
+    - filepath
+    - unix

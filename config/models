@@ -1,0 +1,130 @@
+-- Persistent entity definitions for the userauth library (the tables it
+-- owns and migrates).
+--
+-- Conventions (see the library's AuthModel / Db.Versioned modules):
+--
+--  * Every write goes through the audited write path: current row update
+--    + AuditEntry insert happen in one transaction.
+--
+--  * AuditEntry points at the row the event concerns (refRowId): the
+--    entity name + SQL row key form a polymorphic pointer.
+--
+--  * All time columns are UTCTime.
+User json
+    ident       Text          -- login identifier
+    displayName Text
+    passwordHash Text Maybe    -- PHC-format Argon2id hash (Auth module);
+                             -- Nothing = login disabled (e.g. the system user)
+    totpSecret  Text Maybe    -- Base32-encoded TOTP secret; Nothing = no
+                             -- second factor required for this user
+    totpLastStep Int64 Maybe  -- the last TOTP step whose code was accepted;
+                             -- a step <= this one is a replay and is
+                             -- rejected (see acceptTotpStep)
+    createdAt   UTCTime
+    -- the account-state columns
+    totpPendingSecret Text Maybe -- Base32 secret awaiting confirmation on
+                             -- the account TOTP page: the user is shown
+                             -- its QR code and must confirm a code before
+                             -- it becomes totpSecret
+    mustChangePassword Bool default=false -- the user must change their
+                             -- password before anything else is usable
+                             -- (set at creation and on every admin reset)
+    totpExempt Bool default=false -- the user may skip the TOTP second
+                             -- factor; settable ONLY from the command
+                             -- line (never from the web)
+    UniqueUserIdent ident
+    deriving Show Eq
+
+-- the owning subjects of a user: which rows of which tables are "the
+-- user's own rows" for the "self" scope of authorization. The subject is
+-- a polymorphic pointer (entity name + SQL row key), so an application
+-- can link a user to any of its own tables (e.g. an invoice, a
+-- project) without this library knowing them.
+UserSubject json
+    userId        UserId
+    subjectEntity Text
+    subjectKey    Int64
+    createdAt     UTCTime
+    UniqueUserSubject userId subjectEntity subjectKey
+    deriving Show Eq
+
+-- common audit fields; points at the specific row of the specific table
+AuditEntry
+    entity    Text              -- entity name of the row the event concerns
+    refRowId  Int64             -- SQL row key in that entity's table (polymorphic pointer)
+    refKey    Text              -- domain key for display/filter, e.g. "user:1234"
+    action    Text              -- create | update | deactivate | restore | import | run | login | ...
+    actorId   UserId Maybe
+    at        UTCTime
+    note      Text Maybe
+    before    Value Maybe       -- snapshot of the row for entities without revision tables
+    after     Value Maybe
+    ip        Text Maybe        -- client IP of the acting browser, when known
+    deriving Show Eq
+
+-- the roles of the role-based access pattern. The pattern flags:
+--   readAll / writeAll: every row of every entity ("*")
+--   selfRead / selfWrite: the own rows (UserSubject) of every entity
+--                        ("*", self scope); writeAll implies readAll
+-- Fine-grained access is expressed with AuthGrant rows attached to the role.
+Role json
+    name        Text
+    description Text Maybe
+    readAll     Bool
+    writeAll    Bool
+    selfRead    Bool
+    selfWrite   Bool
+    createdAt   UTCTime
+    updatedAt   UTCTime
+    UniqueRoleName name
+    deriving Show Eq
+
+-- membership: the union of all grants of all roles of a user, plus the
+-- user's direct grants, is the effective permission set
+UserRole json
+    userId    UserId
+    roleId    RoleId
+    createdAt UTCTime
+    UniqueUserRole userId roleId
+    deriving Show Eq
+
+-- one row = one permission. Exactly one of userId/roleId is set (validated
+-- in createGrant, the only supported write path). entity is a Protected
+-- entity name (see DbAuth.permEntity) or "*" (matches every entity). scope:
+--   "table": every row of the entity
+--   "row":   only the row with SQL key rowKey (required for this scope)
+--   "self":  only rows whose owner subject is one of the acting user's
+--            UserSubject rows (see DbAuth.rowOwner/keyOwner)
+-- canWrite implies canRead (normalized at creation time).
+AuthGrant json
+    userId    UserId Maybe
+    roleId    RoleId Maybe
+    entity    Text
+    scope     Text
+    rowKey    Int64 Maybe
+    canRead   Bool
+    canWrite  Bool
+    createdAt UTCTime
+    UniqueAuthGrant userId roleId entity scope rowKey !force
+    deriving Show Eq
+
+-- the Unix-permission groups: named groups of
+-- users, the "group" side of the owner/group/others model. Admin-managed
+-- (the route-level gate lives in the application; the write functions in
+-- Db.Groups keep the library's audited-write chokepoint). The cascade
+-- rules: removing a group removes its memberships (Db.Groups.removeGroup);
+-- removing a user removes theirs (Db.Users.deleteUser clears every
+-- user_id reference).
+Group json
+    name      Text
+    createdAt UTCTime
+    UniqueGroupName name
+    deriving Show Eq
+
+-- group membership: one row per (user, group) pair
+UserGroup json
+    userId    UserId
+    groupId   GroupId
+    createdAt UTCTime
+    UniqueUserGroup userId groupId
+    deriving Show Eq

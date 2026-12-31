@@ -1,0 +1,78 @@
+/* shared app styles on top of Bootstrap 5 - shared across host applications */
+body { background: #f6f6f6; }
+main.container-fluid { max-width: 75rem; }
+/* headings (Bootstrap styles the elements, these only add spacing) */
+.page-title { margin: 0 0 1rem; }
+.section-title { margin: 1.5rem 0 0.5rem; }
+.subsection-title { margin: 1rem 0 0.4rem; }
+/* sortable table headers (JS hook: .sort-arrow inside .th-sort) */
+.th-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+/* tables: custom look on top of Bootstrap's .table; wrap wide tables in a .table-responsive div */
+table.data-table { background: #fff; }
+table.data-table th { background: #eef; }
+table.totals { width: auto; margin: 0.5rem 0; }
+/* report-badges table under the h1 (small, two columns) */
+table.report-badges { width: auto; max-width: 36rem; margin: 0 0 1rem; background: #fff; }
+table.report-badges th { background: #eef; white-space: nowrap; }
+/* the collapsed sections' toggle button inside the h2 reads like the heading */
+.section-toggle { text-decoration: none; color: inherit; font-weight: 600; padding: 0; vertical-align: baseline; }
+.section-toggle:hover { text-decoration: underline; }
+/* badges */
+.badge { white-space: nowrap; }
+.badge-warn { background: #fde68a; color: #78350f; border: 1px solid #d97706; margin-right: 0.2rem; }
+.badge-danger { background: #fecaca; color: #7f1d1d; border: 1px solid #dc2626; margin-right: 0.2rem; }
+.badge-multi .seg { display: inline-block; padding: 0 0.3rem; border-radius: 0.3rem; }
+.seg-white { background: #ffffff; color: #666; border: 1px solid #ccc; }
+.seg-green-sat { background: #00a651; color: #ffffff; }
+.seg-green { background: #a9e5bb; color: #14532d; }
+.seg-red { background: #f5b7b1; color: #7f1d1d; }
+tr.row-chiusa td { color: #888; }
+/* step buttons */
+.step-buttons { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.step-form { display: inline; margin: 0; }
+.step-current { font-weight: bold; border-style: double; }
+/* dashboard filters */
+#dash-filters p { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+h2.mese { margin: 1.2rem 0 0.3rem; }
+/* timeline table */
+table.timeline td.tl-edge { min-width: 16rem; }
+table.timeline td.tl-id { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#timeline-pager { margin: 0.4rem 0; display: flex; gap: 0.25rem; align-items: center; flex-wrap: wrap; }
+#timeline-pager button.cur { font-weight: bold; text-decoration: underline; }
+td.tl-rif a.rif-link { white-space: nowrap; font-weight: 600; }
+tr.tl-rif-highlight td { background: #fef3c7; outline: 2px solid #f59e0b; outline-offset: -2px; }
+/* liquidi work boxes */
+.work-box.liquidi { opacity: 0.55; }
+.liquidi-toggle { margin: 0.3rem 0; font-size: 0.9em; }
+/* detail header: title + action buttons on one line */
+.page-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.page-head .page-title { margin: 0; }
+.page-head .page-actions { display: flex; gap: 0.5rem; margin-left: auto; }
+/* detail page: the quick-action row */
+.open-mov-row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; margin: 0 0 0.6rem; }
+.open-mov-row .open-mov-label { font-weight: 600; margin-right: 0.3rem; }
+/* the yellow money input + the blinking submit the quick actions set
+   (the :focus variant outranks Bootstrap's .form-control:focus, which the
+   JS-focused input would otherwise win with) */
+input.mov-imp-hi, input.mov-imp-hi:focus { background: #fff3b0; outline: 2px solid #f59e0b; }
+@keyframes pm-submit-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+button.submit-blink { animation: pm-submit-blink 0.9s ease-in-out infinite; }
+/* calendar + matrix */
+.cal { max-width: 42rem; table-layout: fixed; }
+.cal th, .cal td { text-align: center; padding: 0.25rem 0; }
+.cal-avail { background: #c8e6c9; }
+.cal-unavail { background: #ffcdd2; }
+.cal-today { outline: 2px solid #234; outline-offset: -2px; }
+.cal a { display: block; color: inherit; text-decoration: none; }
+.mx-neg { background: #c8e6c9; }
+th.mx-unassigned, tr.mx-unassigned, td.mx-unassigned { background: #ffcdd2; }
+th.mx-none, td.mx-none { background: #e0e0e0; }
+.diff-old { color: #900; }
+.diff-new { color: #070; }
+.actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+/* small-screen tweaks */
+@media (max-width: 576px) {
+  main.container-fluid { padding: 0 .5rem; }
+  table.data-table { font-size: .85rem; }
+  .step-buttons { gap: .25rem; }
+}

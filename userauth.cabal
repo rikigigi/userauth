@@ -1,0 +1,187 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           userauth
+version:        0.1.0.0
+description:    Standalone authentication, authorization, and audit library (persistent + Yesod widgets)
+author:         Riccardo Bertossa
+maintainer:     Riccardo Bertossa
+copyright:      2026 Riccardo Bertossa
+license:        MIT
+license-file:   LICENSE
+build-type:     Simple
+
+library
+  exposed-modules:
+      Auth
+      AuthError
+      AuthModel
+      Db.Groups
+      Db.Roles
+      Db.UnixPerm
+      Db.Users
+      Db.Versioned
+      DbAuth
+      ModelGen
+      UnixPerm
+      Userauth.Cli
+      Userauth.Cli.Bootstrap
+      Userauth.Cli.Command
+      Userauth.Cli.Group
+      Userauth.Cli.Role
+      Userauth.Cli.User
+      Userauth.Web.Account
+      Userauth.Web.Audit
+      Userauth.Web.Auth
+      Userauth.Web.Context
+      Userauth.Web.Format
+      Userauth.Web.Grants
+      Userauth.Web.Groups
+      Userauth.Web.Roles
+      Userauth.Web.Site
+      Userauth.Web.Static
+      Userauth.Web.StaticFiles
+      Userauth.Web.Styles
+      Userauth.Web.UserDetail
+      Userauth.Web.Users
+      Userauth.Web.Widgets
+      Web.Context
+      Web.CrudPermissions
+      Web.Query
+      Web.Table
+      Web.Table.Core
+      Web.Table.Render
+      Web.Validation
+  other-modules:
+      Paths_userauth
+  hs-source-dirs:
+      src
+  default-extensions:
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wunused-imports -Werror
+  build-depends:
+      aeson ==2.2.*
+    , base >=4.7 && <5
+    , blaze-html ==0.9.*
+    , bytestring >=0.12.1.0 && <0.13
+    , containers >=0.6.8 && <0.8
+    , crypton ==1.1.*
+    , directory ==1.3.*
+    , entropy ==0.4.*
+    , file-embed >=0.0.16 && <0.1
+    , filepath >=1.4 && <1.6
+    , monad-logger
+    , password ==3.1.*
+    , persistent ==2.18.*
+    , persistent-sqlite ==2.13.*
+    , qrcode-core >=0.9.11 && <0.10
+    , ram ==0.22.*
+    , shakespeare >=2.1 && <2.3
+    , text >=2.1 && <3
+    , time >=1.12 && <1.15
+    , unix
+    , unliftio
+    , yesod-core ==1.6.*
+    , yesod-form >=1.6 && <1.8
+    , yesod-persistent ==1.6.*
+  default-language: Haskell2010
+
+executable userauth-exe
+  main-is: Main.hs
+  other-modules:
+      Paths_userauth
+  hs-source-dirs:
+      app
+  default-extensions:
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wunused-imports -Werror -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson ==2.2.*
+    , base >=4.7 && <5
+    , blaze-html ==0.9.*
+    , bytestring >=0.12.1.0 && <0.13
+    , containers >=0.6.8 && <0.8
+    , crypton ==1.1.*
+    , directory ==1.3.*
+    , entropy ==0.4.*
+    , file-embed >=0.0.16 && <0.1
+    , filepath >=1.4 && <1.6
+    , monad-logger
+    , password ==3.1.*
+    , persistent ==2.18.*
+    , persistent-sqlite
+    , qrcode-core >=0.9.11 && <0.10
+    , ram ==0.22.*
+    , shakespeare >=2.1 && <2.3
+    , text
+    , time >=1.12 && <1.15
+    , unix
+    , unliftio
+    , userauth
+    , yesod-core ==1.6.*
+    , yesod-form >=1.6 && <1.8
+    , yesod-persistent ==1.6.*
+  default-language: Haskell2010
+
+test-suite userauth-tests
+  type: exitcode-stdio-1.0
+  main-is: Main.hs
+  other-modules:
+      AuthSpec
+      CliSpec
+      GroupsSpec
+      SubjectSpec
+      TableSpec
+      UnixAccessSpec
+      UnixDecisionSpec
+      UnixPermDocs
+      UnixPermModels
+      UnixPermSpec
+      UsersSpec
+      WebAccountSpec
+      WebAuditSpec
+      WebAuthSpec
+      WebFormatSpec
+      WebGroupsSpec
+      WebRolesSpec
+      WebStaticSpec
+      WebUserDetailSpec
+      WebWidgetsSpec
+      Paths_userauth
+  hs-source-dirs:
+      test
+  default-extensions:
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -Wunused-imports -Werror -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      QuickCheck >=2.14 && <2.18
+    , aeson ==2.2.*
+    , base >=4.7 && <5
+    , blaze-html ==0.9.*
+    , bytestring
+    , containers
+    , crypton ==1.1.*
+    , directory
+    , entropy ==0.4.*
+    , file-embed >=0.0.16 && <0.1
+    , filepath
+    , hspec >=2.10 && <2.12
+    , monad-logger
+    , password ==3.1.*
+    , persistent ==2.18.*
+    , persistent-sqlite
+    , qrcode-core >=0.9.11 && <0.10
+    , ram ==0.22.*
+    , shakespeare >=2.1 && <2.3
+    , text
+    , time
+    , unix
+    , unliftio
+    , userauth
+    , yesod-core
+    , yesod-form
+    , yesod-persistent ==1.6.*
+  default-language: Haskell2010
